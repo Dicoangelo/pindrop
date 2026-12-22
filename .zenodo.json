@@ -1,0 +1,21 @@
+{
+  "title": "PinDrop: Cryptographic LLM Context Capsules & Pre-Trust Repository Firewall",
+  "upload_type": "software",
+  "description": "Local CLI and offline 5-workspace Web Studio producing <8 KB RFC 8032 Ed25519 + RFC 6962 Merkle LLM context capsules, PreCompact Claude Code hook, invisible-Unicode and prompt-injection repository firewall, and DuckDB arXiv bridge.",
+  "creators": [
+    {
+      "name": "Angelo, Dico",
+      "affiliation": "Independent Researcher, Metaventions AI",
+      "orcid": "0009-0001-6291-7311"
+    }
+  ],
+  "license": "mit",
+  "keywords": [
+    "LLM context preservation",
+    "Ed25519",
+    "Merkle tree",
+    "prompt injection",
+    "agent security",
+    "cryptographic provenance"
+  ]
+}
