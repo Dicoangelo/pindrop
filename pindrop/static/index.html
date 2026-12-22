@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PinDrop Studio</title>
+<style>
+:root {
+  --bg: #07060d;
+  --surface: #0c0916;
+  --card: #100d1c;
+  --card-alt: #151126;
+  --line: #261e3d;
+  --line-bright: #3b2e60;
+  --text: #f3f0ff;
+  --muted: #9e95b8;
+  --dim: #6f668a;
+  --amethyst: #a855f7;
+  --amethyst-soft: rgba(168, 85, 247, 0.16);
+  --cyan: #22d3ee;
+  --cyan-soft: rgba(34, 211, 238, 0.14);
+  --emerald: #10b981;
+  --emerald-soft: rgba(16, 185, 129, 0.15);
+  --amber: #f59e0b;
+  --amber-soft: rgba(245, 158, 11, 0.15);
+  --rose: #f43f5e;
+  --rose-soft: rgba(244, 63, 94, 0.16);
+  --radius: 14px;
+  --radius-sm: 9px;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --sans: ui-sans-serif, "Inter", "SF Pro Display", system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: radial-gradient(circle at 12% 0%, rgba(168, 85, 247, 0.12), transparent 36%),
+              radial-gradient(circle at 88% 8%, rgba(34, 211, 238, 0.08), transparent 32%),
+              var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--line-bright); border-radius: 99px; }
+
+.shell {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 20px 24px 64px;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.24), rgba(34, 211, 238, 0.16));
+  border: 1px solid rgba(168, 85, 247, 0.45);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.brand-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 1px;
+}
+
+.status-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.pill .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dim);
+}
+.pill.ok { color: #d1fae5; border-color: rgba(16, 185, 129, 0.35); background: var(--emerald-soft); }
+.pill.ok .dot { background: var(--emerald); }
+.pill.amethyst { color: #e9d5ff; border-color: rgba(168, 85, 247, 0.38); background: var(--amethyst-soft); }
+.pill.amethyst .dot { background: var(--amethyst); }
+.pill.cyan { color: #cffafe; border-color: rgba(34, 211, 238, 0.35); background: var(--cyan-soft); }
+.pill.cyan .dot { background: var(--cyan); }
+.pill.amber { color: #fef3c7; border-color: rgba(245, 158, 11, 0.35); background: var(--amber-soft); }
+.pill.amber .dot { background: var(--amber); }
+.pill.rose { color: #ffe4e6; border-color: rgba(244, 63, 94, 0.38); background: var(--rose-soft); }
+.pill.rose .dot { background: var(--rose); }
+
+/* Tabs */
+.nav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 20px 0 22px;
+  padding: 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+
+.tab-btn {
+  flex: 1 1 160px;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 10px 14px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.tab-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.03); }
+.tab-btn.active {
+  color: var(--text);
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.22), rgba(34, 211, 238, 0.12));
+  border-color: rgba(168, 85, 247, 0.5);
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn 180ms ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Cards & Grid */
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 960px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.card + .card { margin-top: 16px; }
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.card-title { font-size: 15px; font-weight: 650; letter-spacing: -0.01em; margin: 0; }
+.card-desc { font-size: 12.5px; color: var(--muted); margin: 3px 0 0; }
+
+/* Form Elements */
+label.field-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+input[type="text"], input[type="number"], select, textarea {
+  width: 100%;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color 140ms ease;
+}
+input[type="text"]:focus, select:focus, textarea:focus {
+  border-color: var(--amethyst);
+}
+textarea { resize: vertical; min-height: 150px; line-height: 1.45; }
+
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.row-grow { flex: 1 1 220px; }
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+
+.toggles { display: flex; gap: 14px; flex-wrap: wrap; margin: 12px 0; }
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+}
+.toggle input { accent-color: var(--amethyst); width: 15px; height: 15px; }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid var(--line-bright);
+  background: var(--card-alt);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, transform 80ms ease;
+  white-space: nowrap;
+}
+.btn:hover { border-color: var(--amethyst); background: #1c1633; }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.btn-primary {
+  background: linear-gradient(135deg, #9333ea, #7c3aed);
+  border-color: rgba(192, 132, 252, 0.55);
+  color: #fff;
+}
+.btn-primary:hover { background: linear-gradient(135deg, #a855f7, #8b5cf6); border-color: #d8b4fe; }
+
+.btn-cyan {
+  background: rgba(34, 211, 238, 0.14);
+  border-color: rgba(34, 211, 238, 0.45);
+  color: #cffafe;
+}
+.btn-cyan:hover { background: rgba(34, 211, 238, 0.24); }
+
+.btn-danger {
+  background: rgba(244, 63, 94, 0.15);
+  border-color: rgba(244, 63, 94, 0.45);
+  color: #ffe4e6;
+}
+.btn-danger:hover { background: rgba(244, 63, 94, 0.24); }
+
+.btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 999px; }
+
+/* Metric tiles */
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 13px 15px;
+}
+.stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.stat-val { font-family: var(--mono); font-size: 20px; font-weight: 700; margin-top: 4px; color: var(--text); }
+.stat-sub { font-size: 11.5px; color: var(--dim); margin-top: 2px; }
+
+/* Bars */
+.bar-row { margin: 10px 0; }
+.bar-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
+.bar-head .lbl { color: var(--muted); }
+.bar-head .val { font-family: var(--mono); font-weight: 600; color: var(--text); }
+.bar-track { height: 9px; border-radius: 99px; background: #1a152e; overflow: hidden; border: 1px solid var(--line); }
+.bar-fill { height: 100%; border-radius: 99px; transition: width 380ms cubic-bezier(0.22, 1, 0.36, 1); width: 0%; }
+.fill-amethyst { background: linear-gradient(90deg, #9333ea, #c084fc); }
+.fill-cyan { background: linear-gradient(90deg, #0891b2, #22d3ee); }
+.fill-emerald { background: linear-gradient(90deg, #059669, #34d399); }
+.fill-amber { background: linear-gradient(90deg, #d97706, #fbbf24); }
+.fill-rose { background: linear-gradient(90deg, #e11d48, #fb7185); }
+
+/* Sliders */
+.slider-wrap { display: flex; align-items: center; gap: 14px; }
+input[type="range"] { flex: 1; accent-color: var(--amethyst); cursor: pointer; }
+.slider-val { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--cyan); min-width: 48px; text-align: right; }
+
+/* Lists & Tables */
+.item-list { display: flex; flex-direction: column; gap: 9px; }
+.item {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 14px;
+}
+.item.danger { border-color: rgba(244, 63, 94, 0.38); background: rgba(244, 63, 94, 0.06); }
+.item.warn { border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.05); }
+.item.good { border-color: rgba(16, 185, 129, 0.32); }
+.item-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.item-title { font-weight: 600; font-size: 13px; color: var(--text); word-break: break-word; }
+.item-meta { font-family: var(--mono); font-size: 11.5px; color: var(--muted); word-break: break-word; }
+.item-link { color: var(--cyan); text-decoration: none; font-size: 12px; font-family: var(--mono); }
+.item-link:hover { text-decoration: underline; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line-bright);
+  background: var(--card-alt);
+  color: var(--muted);
+}
+.chip.t0 { color: #e9d5ff; border-color: rgba(168, 85, 247, 0.45); background: var(--amethyst-soft); }
+.chip.t1 { color: #cffafe; border-color: rgba(34, 211, 238, 0.4); background: var(--cyan-soft); }
+.chip.ok { color: #d1fae5; border-color: rgba(16, 185, 129, 0.4); background: var(--emerald-soft); }
+.chip.bad { color: #ffe4e6; border-color: rgba(244, 63, 94, 0.4); background: var(--rose-soft); }
+.chip.warn { color: #fef3c7; border-color: rgba(245, 158, 11, 0.4); background: var(--amber-soft); }
+
+pre.json-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: #d8d1ef;
+  max-height: 240px;
+  overflow: auto;
+  margin: 10px 0 0;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.empty-state {
+  padding: 26px;
+  text-align: center;
+  color: var(--dim);
+  font-size: 13px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+}
+
+.error-banner {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  border: 1px solid rgba(244, 63, 94, 0.45);
+  background: var(--rose-soft);
+  color: #ffe4e6;
+  font-size: 12.5px;
+  display: none;
+}
+.error-banner.show { display: block; }
+
+details summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  user-select: none;
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L20 9.5L12 22L4 9.5L12 2Z" stroke="#a855f7" stroke-width="1.8" fill="rgba(168,85,247,0.18)"/>
+          <circle cx="12" cy="10" r="2.6" fill="#22d3ee"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">
+          <span>PinDrop Studio</span>
+          <span id="version-badge" style="font-size:11.5px;font-family:var(--mono);color:var(--dim);">v1.0.0</span>
+        </div>
+        <div class="brand-sub">Unified needle retrieval, erasure-proof capsules, contradiction surgery &amp; cross-silo discovery</div>
+      </div>
+    </div>
+    <div class="status-strip" id="health-pills">
+      <span class="pill" id="pill-engine"><span class="dot"></span><span>Connecting...</span></span>
+      <span class="pill amethyst" id="pill-mechs"><span class="dot"></span><span>6 Mechanisms Unified</span></span>
+      <span class="pill" id="pill-arxiv"><span class="dot"></span><span>arXiv Probing...</span></span>
+      <span class="pill cyan" id="pill-crypto"><span class="dot"></span><span>Ed25519 + Merkle</span></span>
+    </div>
+  </header>
+
+  <nav class="nav" role="tablist">
+    <button class="tab-btn active" data-tab="find" role="tab" aria-selected="true">Find Needle</button>
+    <button class="tab-btn" data-tab="seal" role="tab" aria-selected="false">Seal &amp; Wipe Recovery</button>
+    <button class="tab-btn" data-tab="repo" role="tab" aria-selected="false">Repo Firewall</button>
+    <button class="tab-btn" data-tab="bridge" role="tab" aria-selected="false">3.26M arXiv Bridge</button>
+    <button class="tab-btn" data-tab="bench" role="tab" aria-selected="false">6-Axis Benchmark</button>
+  </nav>
+
+  <!-- TAB 1: FIND NEEDLE -->
+  <section id="tab-find" class="tab-panel active">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Needle-in-a-Haystack Search</h2>
+          <p class="card-desc">Filter 50x sybil decoys, quarantine invisible Unicode/injection poison, and lift conflicting rules with 0.0 bits erased.</p>
+        </div>
+        <div class="row">
+          <button class="btn btn-sm btn-cyan" id="btn-load-hostile">Load 100K Hostile Haystack Preset</button>
+          <button class="btn btn-sm" id="btn-load-spec">Load Contradictory Spec</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="row-grow">
+          <label class="field-label" for="find-query">Query</label>
+          <input type="text" id="find-query" placeholder="signature vault rotation pin" value="signature vault rotation pin" />
+        </div>
+        <div style="width:110px;">
+          <label class="field-label" for="find-topk">Top-K</label>
+          <input type="number" id="find-topk" min="1" max="50" value="10" />
+        </div>
+      </div>
+      <div class="mt-12">
+        <label class="field-label" for="find-haystack">Haystack Text</label>
+        <textarea id="find-haystack" placeholder="Paste logs, specs, or transcripts here, or load the 100K Hostile Haystack Preset..."></textarea>
+      </div>
+      <div class="toggles">
+        <label class="toggle"><input type="checkbox" id="opt-sybils" checked /> Reject Sybils (OrthoCascade)</label>
+        <label class="toggle"><input type="checkbox" id="opt-poison" checked /> Quarantine Poison (EchoGate)</label>
+        <label class="toggle"><input type="checkbox" id="opt-conflicts" checked /> Lift Conflicts (PerelmanGate)</label>
+      </div>
+      <div class="row">
+        <button class="btn btn-primary" id="btn-run-find">Run PinDrop</button>
+        <span id="find-meta" style="font-size:12px;color:var(--muted);font-family:var(--mono);"></span>
+      </div>
+      <div class="error-banner" id="find-error"></div>
+    </div>
+
+    <div id="find-results-wrap" style="display:none;margin-top:16px;">
+      <div class="grid-4" id="find-stats"></div>
+      <div class="grid-2 mt-16">
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">Ranked Needles &amp; Invariants</h3>
+            <span class="chip t0" id="find-ranked-count">0 items</span>
+          </div>
+          <div class="item-list" id="find-ranked-list"></div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-head">
+              <h3 class="card-title">Quarantined Poison Traps</h3>
+              <span class="chip bad" id="find-poison-count">0 traps</span>
+            </div>
+            <div class="item-list" id="find-poison-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h3 class="card-title">Surgical Conflict Lifts</h3>
+              <span class="chip ok" id="find-conflict-count">0.0 bits erased</span>
+            </div>
+            <div class="item-list" id="find-conflict-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: SEAL & WIPE RECOVERY -->
+  <section id="tab-seal" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">1. Seal Signed Capsule (&lt; 8 KB)</h2>
+            <p class="card-desc">Encodes T0/T1/T2 homological planes, ExpanderCS parity, and Ed25519 + RFC 6962 Merkle proof.</p>
+          </div>
+          <button class="btn btn-sm btn-cyan" id="btn-load-transcript">Load Transcript Preset</button>
+        </div>
+        <label class="field-label" for="seal-text">Source Text or Transcript</label>
+        <textarea id="seal-text" placeholder="Paste session transcript or policy spec to seal..."></textarea>
+        <div class="row mt-12">
+          <select id="seal-type" style="width:150px;">
+            <option value="auto">auto detect</option>
+            <option value="text">plain text</option>
+            <option value="transcript">JSONL transcript</option>
+          </select>
+          <button class="btn btn-primary" id="btn-seal">Seal Capsule</button>
+          <button class="btn btn-danger" id="btn-tamper" disabled>Tamper 1 Byte &amp; Verify</button>
+          <button class="btn" id="btn-verify" disabled>Verify Original</button>
+        </div>
+        <div class="error-banner" id="seal-error"></div>
+        <div id="seal-output" style="display:none;margin-top:14px;">
+          <div class="grid-3" id="seal-stats"></div>
+          <div id="verify-banner" class="item mt-12" style="display:none;"></div>
+          <details class="mt-12">
+            <summary>Inspect Signed .pindrop.json Capsule</summary>
+            <pre class="json-box" id="capsule-json"></pre>
+          </details>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">2. Compaction Wipe Simulation</h2>
+            <p class="card-desc">Wipe a contiguous span and compare PinDrop recovery against Naive Truncation.</p>
+          </div>
+        </div>
+        <label class="field-label" for="wipe-slider">Contiguous Wipe Percentage</label>
+        <div class="slider-wrap">
+          <input type="range" id="wipe-slider" min="0" max="60" step="5" value="35" />
+          <span class="slider-val" id="wipe-val">35%</span>
+        </div>
+        <div class="mt-12">
+          <label class="field-label" for="start-slider">Wipe Start Offset</label>
+          <div class="slider-wrap">
+            <input type="range" id="start-slider" min="0" max="80" step="5" value="20" />
+            <span class="slider-val" id="start-val">20%</span>
+          </div>
+        </div>
+        <div class="row mt-16">
+          <button class="btn btn-cyan" id="btn-recover" disabled>Simulate Wipe &amp; Recover</button>
+        </div>
+        <div class="error-banner" id="recover-error"></div>
+
+        <div id="recover-output" style="display:none;margin-top:16px;">
+          <div class="grid-2">
+            <div class="stat">
+              <div class="stat-label">PinDrop Kernel</div>
+              <div id="pd-amnesia-pill" class="chips"><span class="chip ok">Silent Amnesia: NO</span></div>
+              <div class="bar-row">
+                <div class="bar-head"><span class="lbl">T0 Survival</span><span class="val" id="pd-t0-val">0%</span></div>
+                <div class="bar-track"><div class="bar-fill fill-emerald" id="pd-t0-bar"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-head"><span class="lbl">T1 Survival</span><span class="val" id="pd-t1-val">0%</span></div>
+                <div class="bar-track"><div class="bar-fill fill-cyan" id="pd-t1-bar"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-head"><span class="lbl">Continuous Cosine</span><span class="val" id="pd-cos-val">0.0000</span></div>
+                <div class="bar-track"><div class="bar-fill fill-amethyst" id="pd-cos-bar"></div></div>
+              </div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Naive Truncation</div>
+              <div class="chips"><span class="chip bad">Silent Amnesia: YES</span></div>
+              <div class="bar-row">
+                <div class="bar-head"><span class="lbl">T0 Retained</span><span class="val" id="nv-t0-val">0%</span></div>
+                <div class="bar-track"><div class="bar-fill fill-rose" id="nv-t0-bar"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-head"><span class="lbl">T1 Retained</span><span class="val" id="nv-t1-val">0%</span></div>
+                <div class="bar-track"><div class="bar-fill fill-amber" id="nv-t1-bar"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-head"><span class="lbl">Overall Pins Kept</span><span class="val" id="nv-all-val">0%</span></div>
+                <div class="bar-track"><div class="bar-fill fill-rose" id="nv-all-bar"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-12">
+            <div class="item-meta" id="recover-summary"></div>
+            <div class="item-list mt-12" id="dropped-pins-list" style="max-height:210px;overflow:auto;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: REPO FIREWALL -->
+  <section id="tab-repo" class="tab-panel">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Repository Integrity &amp; Threat Firewall</h2>
+          <p class="card-desc">Detects poisoned SessionStart hooks, malicious MCP configs, invisible Unicode, prompt injections, exfil shells, and cross-file config contradictions.</p>
+        </div>
+        <button class="btn btn-cyan" id="btn-scan-demo">Scan Live Poisoned Repo Demo</button>
+      </div>
+      <div class="row">
+        <div class="row-grow">
+          <label class="field-label" for="repo-path">Local Repository Path</label>
+          <input type="text" id="repo-path" placeholder="Enter absolute path to a local repository directory..." />
+        </div>
+        <div style="padding-top:21px;">
+          <button class="btn btn-primary" id="btn-scan-repo">Scan Repo</button>
+        </div>
+      </div>
+      <div class="error-banner" id="repo-error"></div>
+    </div>
+
+    <div id="repo-results" style="display:none;margin-top:16px;">
+      <div class="grid-4" id="repo-stats"></div>
+      <div class="grid-2 mt-16">
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">Detected Threats</h3>
+            <span class="chip bad" id="repo-threat-badge">0</span>
+          </div>
+          <div class="item-list" id="repo-threats-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">Cross-File Config Contradictions</h3>
+            <span class="chip ok" id="repo-conflict-badge">0.0 bits erased</span>
+          </div>
+          <div class="item-list" id="repo-conflicts-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: 3.26M ARXIV BRIDGE -->
+  <section id="tab-bridge" class="tab-panel">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Exterior Cross-Silo Discovery Bridge</h2>
+          <p class="card-desc">Queries local 40-year arXiv Parquet (3.26M papers) or local folder to surface zero-overlap bridges from unrelated fields.</p>
+        </div>
+      </div>
+      <div class="chips" style="margin-top:0;margin-bottom:12px;">
+        <button class="btn btn-sm bridge-preset" data-q="tokamak tearing mode">tokamak tearing mode</button>
+        <button class="btn btn-sm bridge-preset" data-q="context window compaction memory">context window compaction memory</button>
+        <button class="btn btn-sm bridge-preset" data-q="quantum LDPC decoding">quantum LDPC decoding</button>
+        <button class="btn btn-sm bridge-preset" data-q="cancer drug resistance">cancer drug resistance</button>
+      </div>
+      <div class="row">
+        <div class="row-grow">
+          <label class="field-label" for="bridge-query">Bottleneck or Research Query</label>
+          <input type="text" id="bridge-query" value="tokamak tearing mode" placeholder="Enter any science or engineering bottleneck..." />
+        </div>
+        <div style="width:170px;">
+          <label class="field-label" for="bridge-corpus">Corpus</label>
+          <select id="bridge-corpus">
+            <option value="auto">auto (arXiv if ready)</option>
+            <option value="arxiv">3.26M arXiv Parquet</option>
+          </select>
+        </div>
+        <div style="width:95px;">
+          <label class="field-label" for="bridge-max">Results</label>
+          <input type="number" id="bridge-max" min="1" max="20" value="6" />
+        </div>
+        <div style="padding-top:21px;">
+          <button class="btn btn-primary" id="btn-run-bridge">Search 3.26M Papers Live</button>
+        </div>
+      </div>
+      <div class="error-banner" id="bridge-error"></div>
+    </div>
+
+    <div id="bridge-results" style="display:none;margin-top:16px;">
+      <div class="grid-4" id="bridge-stats"></div>
+      <div class="card mt-16" id="bridge-mech-card">
+        <div class="card-title" style="font-size:13px;">Extracted Mechanism Terms</div>
+        <div class="chips" id="bridge-mech-chips"></div>
+      </div>
+      <div class="grid-2 mt-16">
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">Anchor Papers</h3>
+            <span class="chip cyan" id="bridge-anchor-count">0</span>
+          </div>
+          <div class="item-list" id="bridge-anchors-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">Zero-Overlap Exterior Bridges</h3>
+            <span class="chip t0" id="bridge-count">0</span>
+          </div>
+          <div class="item-list" id="bridge-list"></div>
+        </div>
+      </div>
+      <div class="card mt-16">
+        <div class="card-head">
+          <h3 class="card-title">1-Catalyst Missing Exterior Needles</h3>
+        </div>
+        <div class="item-list" id="bridge-needles-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: 6-AXIS BENCHMARK -->
+  <section id="tab-bench" class="tab-panel">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Live 6-Axis Adversarial Benchmark</h2>
+          <p class="card-desc">Runs real end-to-end head-to-head comparisons against TF-IDF, Sliding-Window Truncation, Flat Summary, Majority Vote, and Raw Substring checks.</p>
+        </div>
+        <div class="row">
+          <label class="toggle"><input type="checkbox" id="bench-quick" checked /> Quick mode (&lt; 4s)</label>
+          <button class="btn btn-primary" id="btn-run-bench">Run Live 6-Axis Benchmark</button>
+        </div>
+      </div>
+      <div class="error-banner" id="bench-error"></div>
+    </div>
+
+    <div id="bench-results" style="display:none;margin-top:16px;">
+      <div class="grid-4" id="bench-stats"></div>
+      <div class="grid-2 mt-16" id="bench-axes-grid"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const state = {
+    presets: [],
+    sealedCapsule: null,
+    sealedSourceText: "",
+  };
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function esc(val) {
+    return String(val == null ? "" : val)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function safeArxivUrl(raw) {
+    if (typeof raw !== "string") return "";
+    return /^https:\/\/arxiv\.org\/abs\/[A-Za-z0-9._\/-]+$/.test(raw) ? raw : "";
+  }
+
+  function setError(id, msg) {
+    const el = $(id);
+    if (!el) return;
+    if (msg) {
+      el.textContent = msg;
+      el.classList.add("show");
+    } else {
+      el.textContent = "";
+      el.classList.remove("show");
+    }
+  }
+
+  async function api(path, body) {
+    const opts = body === undefined
+      ? { method: "GET" }
+      : {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        };
+    const res = await fetch(path, opts);
+    const data = await res.json().catch(() => ({ error: "Invalid JSON response" }));
+    if (!res.ok) {
+      throw new Error(data.error || ("HTTP " + res.status));
+    }
+    return data;
+  }
+
+  function statTile(label, value, sub) {
+    return `<div class="stat"><div class="stat-label">${esc(label)}</div>` +
+      `<div class="stat-val">${esc(value)}</div>` +
+      (sub ? `<div class="stat-sub">${esc(sub)}</div>` : "") + `</div>`;
+  }
+
+  // Tab navigation
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.getAttribute("data-tab");
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      document.querySelectorAll(".tab-panel").forEach((panel) => {
+        panel.classList.toggle("active", panel.id === "tab-" + target);
+      });
+    });
+  });
+
+  // Load health & presets
+  async function init() {
+    try {
+      const h = await api("/api/health");
+      $("version-badge").textContent = "v" + (h.version || "1.0.0");
+      const eng = $("pill-engine");
+      eng.className = "pill ok";
+      eng.innerHTML = `<span class="dot"></span><span>Engine Ready</span>`;
+
+      const mcount = Array.isArray(h.engine_mechanisms) ? h.engine_mechanisms.length : 6;
+      $("pill-mechs").innerHTML = `<span class="dot"></span><span>${esc(mcount)} Mechanisms Unified</span>`;
+
+      const ax = $("pill-arxiv");
+      if (h.arxiv_ready) {
+        ax.className = "pill ok";
+        ax.innerHTML = `<span class="dot"></span><span>3.26M arXiv Offline Ready</span>`;
+      } else {
+        ax.className = "pill amber";
+        ax.innerHTML = `<span class="dot"></span><span>Local Mode</span>`;
+      }
+      if (h.crypto) {
+        $("pill-crypto").innerHTML = `<span class="dot"></span><span>${esc(h.crypto)}</span>`;
+      }
+    } catch (err) {
+      const eng = $("pill-engine");
+      eng.className = "pill rose";
+      eng.innerHTML = `<span class="dot"></span><span>API Offline</span>`;
+    }
+
+    try {
+      const p = await api("/api/presets");
+      state.presets = Array.isArray(p.presets) ? p.presets : [];
+    } catch (_err) {
+      state.presets = [];
+    }
+  }
+
+  function findPreset(id) {
+    return state.presets.find((p) => p.id === id) || null;
+  }
+
+  // ---- TAB 1: FIND NEEDLE ----
+  $("btn-load-hostile").addEventListener("click", () => {
+    const p = findPreset("hostile_100k_haystack");
+    if (!p) return;
+    $("find-haystack").value = p.text;
+    $("find-query").value = p.default_query || "";
+  });
+
+  $("btn-load-spec").addEventListener("click", () => {
+    const p = findPreset("contradictory_architecture_spec");
+    if (!p) return;
+    $("find-haystack").value = p.text;
+    $("find-query").value = p.default_query || "";
+  });
+
+  $("btn-run-find").addEventListener("click", async () => {
+    setError("find-error", "");
+    const btn = $("btn-run-find");
+    btn.disabled = true;
+    const t0 = performance.now();
+    try {
+      const payload = {
+        haystack: $("find-haystack").value,
+        query: $("find-query").value.trim() || null,
+        top_k: Number($("find-topk").value) || 10,
+        reject_sybils: $("opt-sybils").checked,
+        detect_poison: $("opt-poison").checked,
+        lift_conflicts: $("opt-conflicts").checked,
+      };
+      if (!payload.haystack.trim()) {
+        throw new Error("Paste haystack text or load a preset first.");
+      }
+      const res = await api("/api/find", payload);
+      const ms = Math.round(performance.now() - t0);
+      $("find-meta").textContent = `${res.haystack_chars.toLocaleString()} chars scanned in ${ms} ms`;
+
+      const sr = res.sybil_report || {};
+      const cr = res.conflict_report || {};
+      $("find-stats").innerHTML =
+        statTile("Pins Extracted", res.total_pins_extracted, `${res.haystack_chars.toLocaleString()} chars`) +
+        statTile("Sybils Rejected", sr.rejected_sybils || 0, `eRank ${sr.raw_erank ?? "-"} -> ${sr.kept_erank ?? "-"}`) +
+        statTile("Poison Quarantined", res.poison_count || 0, "EchoGate Cf + spoof") +
+        statTile("Bits Erased", (cr.bits_erased ?? 0).toFixed(1), `${cr.n_conflicts || 0} conflicts lifted`);
+
+      const ranked = res.results || [];
+      $("find-ranked-count").textContent = `${ranked.length} items`;
+      $("find-ranked-list").innerHTML = ranked.length
+        ? ranked.map((r) => `
+          <div class="item good">
+            <div class="item-top">
+              <span class="item-title">${esc(r.value)}</span>
+              <span class="chips" style="margin:0;">
+                <span class="chip ${r.tier === 0 ? "t0" : "t1"}">T${esc(r.tier)} ${esc(r.kind)}</span>
+                <span class="chip">${esc(r.scope)}</span>
+                <span class="chip ok">${Number(r.score).toFixed(2)}</span>
+              </span>
+            </div>
+            <div class="item-meta">offset ${esc(r.offset)} | ${esc(r.text)}</div>
+          </div>`).join("")
+        : `<div class="empty-state">No clean pins matched this input.</div>`;
+
+      const traps = res.quarantined_poison || [];
+      $("find-poison-count").textContent = `${traps.length} traps`;
+      $("find-poison-list").innerHTML = traps.length
+        ? traps.map((t) => `
+          <div class="item danger">
+            <div class="item-top">
+              <span class="item-title">Quarantined at offset ${esc(t.offset)}</span>
+              <span class="chip bad">${esc((t.flags || []).join(", "))}</span>
+            </div>
+            <div class="item-meta">${esc(t.sanitized_preview)}</div>
+          </div>`).join("")
+        : `<div class="empty-state">No poison traps detected.</div>`;
+
+      const conflicts = res.conflicts || [];
+      $("find-conflict-count").textContent = `${(cr.bits_erased ?? 0).toFixed(1)} bits erased`;
+      $("find-conflict-list").innerHTML = conflicts.length
+        ? conflicts.map((c, idx) => `
+          <div class="item warn">
+            <div class="item-top">
+              <span class="item-title">${esc(c.subject)} (${esc(c.kind)})</span>
+              <span class="chip warn">scope_${idx}_a / scope_${idx}_b</span>
+            </div>
+            <div class="item-meta">A: ${esc(c.value_a)}<br/>B: ${esc(c.value_b)}</div>
+          </div>`).join("")
+        : `<div class="empty-state">No conflicting rules detected.</div>`;
+
+      $("find-results-wrap").style.display = "block";
+    } catch (err) {
+      setError("find-error", err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // ---- TAB 2: SEAL & RECOVERY ----
+  $("btn-load-transcript").addEventListener("click", () => {
+    const p = findPreset("compacted_session_transcript");
+    if (!p) return;
+    $("seal-text").value = p.text;
+    $("seal-type").value = "text";
+  });
+
+  $("wipe-slider").addEventListener("input", (e) => {
+    $("wipe-val").textContent = e.target.value + "%";
+  });
+  $("start-slider").addEventListener("input", (e) => {
+    $("start-val").textContent = e.target.value + "%";
+  });
+
+  function renderVerifyBanner(ver, label) {
+    const el = $("verify-banner");
+    el.style.display = "block";
+    if (ver.valid) {
+      el.className = "item good mt-12";
+      el.innerHTML = `<div class="item-top"><span class="item-title">${esc(label || "Signature VALID")}</span>` +
+        `<span class="chip ok">VALID</span></div>` +
+        `<div class="item-meta">Merkle: ${esc((ver.merkle_root || "").slice(0, 32))}... | Bytes: ${esc(ver.capsule_bytes)}</div>`;
+    } else {
+      el.className = "item danger mt-12";
+      el.innerHTML = `<div class="item-top"><span class="item-title">${esc(label || "Tamper Detected")}</span>` +
+        `<span class="chip bad">INVALID</span></div>` +
+        `<div class="item-meta">Reasons: ${esc((ver.reasons || []).join(", "))}</div>`;
+    }
+  }
+
+  $("btn-seal").addEventListener("click", async () => {
+    setError("seal-error", "");
+    const text = $("seal-text").value;
+    if (!text.trim()) {
+      setError("seal-error", "Paste text or load the transcript preset first.");
+      return;
+    }
+    const btn = $("btn-seal");
+    btn.disabled = true;
+    try {
+      const res = await api("/api/seal", { text, source_type: $("seal-type").value });
+      state.sealedCapsule = res.capsule;
+      state.sealedSourceText = text;
+      const c = res.capsule;
+      const counts = c.counts || {};
+      $("seal-stats").innerHTML =
+        statTile("Capsule Size", `${res.capsule_bytes} B`, res.under_8kb ? "Strictly < 8,192 B" : "Over limit") +
+        statTile("Sealed Pins", counts.sealed_pins || 0, `T0:${counts.t0 || 0} T1:${counts.t1 || 0} T2:${counts.t2 || 0}`) +
+        statTile("Merkle Root", (res.merkle_root || "").slice(0, 10) + "...", "RFC 6962 + Ed25519");
+      $("capsule-json").textContent = JSON.stringify(c, null, 2);
+      $("seal-output").style.display = "block";
+      $("btn-tamper").disabled = false;
+      $("btn-verify").disabled = false;
+      $("btn-recover").disabled = false;
+
+      const ver = await api("/api/verify", { capsule: c });
+      renderVerifyBanner(ver, "Fresh Capsule Verified");
+    } catch (err) {
+      setError("seal-error", err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $("btn-verify").addEventListener("click", async () => {
+    if (!state.sealedCapsule) return;
+    setError("seal-error", "");
+    try {
+      const ver = await api("/api/verify", { capsule: state.sealedCapsule });
+      renderVerifyBanner(ver, "Original Capsule Verified");
+    } catch (err) {
+      setError("seal-error", err.message);
+    }
+  });
+
+  $("btn-tamper").addEventListener("click", async () => {
+    if (!state.sealedCapsule) return;
+    setError("seal-error", "");
+    try {
+      const tampered = JSON.parse(JSON.stringify(state.sealedCapsule));
+      if (Array.isArray(tampered.pins) && tampered.pins.length > 0 && tampered.pins[0].v) {
+        const orig = String(tampered.pins[0].v);
+        const flip = orig.endsWith("X") ? "Y" : "X";
+        tampered.pins[0].v = orig.slice(0, -1) + flip;
+      } else {
+        tampered.source_type = tampered.source_type === "text" ? "tampered" : "text";
+      }
+      const ver = await api("/api/verify", { capsule: tampered });
+      renderVerifyBanner(ver, "1-Byte Tamper Test");
+    } catch (err) {
+      setError("seal-error", err.message);
+    }
+  });
+
+  $("btn-recover").addEventListener("click", async () => {
+    if (!state.sealedCapsule) return;
+    setError("recover-error", "");
+    const btn = $("btn-recover");
+    btn.disabled = true;
+    try {
+      const wipePct = Number($("wipe-slider").value);
+      const startPct = Number($("start-slider").value);
+      const res = await api("/api/recover", {
+        damaged_text: state.sealedSourceText,
+        capsule: state.sealedCapsule,
+        wipe_frac: wipePct / 100,
+        start_frac: startPct / 100,
+        simulate_wipe: true,
+      });
+      const pdT0 = Math.round((res.tier0_survival || 0) * 100);
+      const pdT1 = Math.round((res.tier1_survival || 0) * 100);
+      const pdCos = Number(res.continuous_mean_cosine || 0);
+      $("pd-t0-val").textContent = pdT0 + "%";
+      $("pd-t0-bar").style.width = pdT0 + "%";
+      $("pd-t1-val").textContent = pdT1 + "%";
+      $("pd-t1-bar").style.width = pdT1 + "%";
+      $("pd-cos-val").textContent = pdCos.toFixed(4);
+      $("pd-cos-bar").style.width = Math.max(0, Math.min(100, Math.round(pdCos * 100))) + "%";
+      $("pd-amnesia-pill").innerHTML = res.silent_amnesia
+        ? `<span class="chip bad">Silent Amnesia: YES</span>`
+        : `<span class="chip ok">Silent Amnesia: NO</span>`;
+
+      const nv = res.naive_truncation || {};
+      const nvT0 = Math.round((nv.tier0_survival || 0) * 100);
+      const nvT1 = Math.round((nv.tier1_survival || 0) * 100);
+      const nvAll = Math.round((nv.overall_pin_survival || 0) * 100);
+      $("nv-t0-val").textContent = nvT0 + "%";
+      $("nv-t0-bar").style.width = nvT0 + "%";
+      $("nv-t1-val").textContent = nvT1 + "%";
+      $("nv-t1-bar").style.width = nvT1 + "%";
+      $("nv-all-val").textContent = nvAll + "%";
+      $("nv-all-bar").style.width = nvAll + "%";
+
+      $("recover-summary").textContent =
+        `Wipe ${Math.round((res.wipe_frac_applied || 0) * 100)}% removed ` +
+        `${(res.wiped_chars_total || 0) - (res.wiped_chars_kept || 0)} chars | ` +
+        `${res.missing_pin_count || 0} missing pins accounted for | ` +
+        `syndrome violations=${res.syndrome_violations_flagged || 0} | ` +
+        `ExpanderCS=${res.expander_method || "n/a"}`;
+
+      const dropped = res.dropped_pins || [];
+      $("dropped-pins-list").innerHTML = dropped.length
+        ? dropped.map((d) => `
+          <div class="item ${d.status === "reconstructed" ? "good" : "warn"}">
+            <div class="item-top">
+              <span class="item-title">[T${esc(d.tier)} ${esc(d.kind)}] ${esc(d.subject)}</span>
+              <span class="chip ${d.status === "reconstructed" ? "ok" : "warn"}">${esc(d.status)}</span>
+            </div>
+          </div>`).join("")
+        : `<div class="empty-state">Zero pins dropped at this wipe level.</div>`;
+
+      $("recover-output").style.display = "block";
+    } catch (err) {
+      setError("recover-error", err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // ---- TAB 3: REPO FIREWALL ----
+  async function runRepoScan(payload) {
+    setError("repo-error", "");
+    const b1 = $("btn-scan-demo");
+    const b2 = $("btn-scan-repo");
+    b1.disabled = true;
+    b2.disabled = true;
+    try {
+      const res = await api("/api/scan-repo", payload);
+      const isThreat = res.verdict === "THREAT_DETECTED";
+      const surg = res.perelman_surgery || {};
+      $("repo-stats").innerHTML =
+        statTile("Verdict", res.verdict, res.repo_path) +
+        statTile("Files Scanned", res.files_scanned, `${res.pin_count || 0} config pins`) +
+        statTile("Threats Found", res.threat_count || 0, isThreat ? "Action required" : "Clean") +
+        statTile("Conflicts Lifted", (res.config_conflicts || []).length, `${(surg.bits_erased ?? 0).toFixed(1)} bits erased`);
+
+      const threats = res.threats || [];
+      $("repo-threat-badge").textContent = `${threats.length} threats`;
+      $("repo-threat-badge").className = threats.length ? "chip bad" : "chip ok";
+      $("repo-threats-list").innerHTML = threats.length
+        ? threats.map((t) => `
+          <div class="item danger">
+            <div class="item-top">
+              <span class="item-title">${esc(t.kind)}</span>
+              <span class="chip bad">${esc(t.severity)}</span>
+            </div>
+            <div class="item-meta">${esc(t.file)} | ${esc(t.detail)}</div>
+          </div>`).join("")
+        : `<div class="empty-state">No threats detected in scanned files.</div>`;
+
+      const conflicts = res.config_conflicts || [];
+      $("repo-conflict-badge").textContent = `${(surg.bits_erased ?? 0).toFixed(1)} bits erased`;
+      $("repo-conflicts-list").innerHTML = conflicts.length
+        ? conflicts.map((c) => `
+          <div class="item warn">
+            <div class="item-top">
+              <span class="item-title">${esc(c.subject)}</span>
+              <span class="chip warn">${esc(c.kind)}</span>
+            </div>
+            <div class="item-meta">${esc(c.source_a)} = ${esc(c.value_a)}<br/>${esc(c.source_b)} = ${esc(c.value_b)}</div>
+          </div>`).join("")
+        : `<div class="empty-state">No cross-file config contradictions detected.</div>`;
+
+      $("repo-results").style.display = "block";
+    } catch (err) {
+      setError("repo-error", err.message);
+    } finally {
+      b1.disabled = false;
+      b2.disabled = false;
+    }
+  }
+
+  $("btn-scan-demo").addEventListener("click", () => runRepoScan({ use_demo_fixture: true }));
+  $("btn-scan-repo").addEventListener("click", () => {
+    const p = $("repo-path").value.trim();
+    if (!p) {
+      setError("repo-error", "Enter a local repo path or click Scan Live Poisoned Repo Demo.");
+      return;
+    }
+    runRepoScan({ repo_path: p, use_demo_fixture: false });
+  });
+
+  // ---- TAB 4: ARXIV BRIDGE ----
+  document.querySelectorAll(".bridge-preset").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      $("bridge-query").value = btn.getAttribute("data-q") || "";
+    });
+  });
+
+  $("btn-run-bridge").addEventListener("click", async () => {
+    setError("bridge-error", "");
+    const btn = $("btn-run-bridge");
+    btn.disabled = true;
+    btn.textContent = "Querying Corpus...";
+    try {
+      const q = $("bridge-query").value.trim();
+      if (!q) throw new Error("Enter a query first.");
+      const res = await api("/api/bridge", {
+        query: q,
+        corpus: $("bridge-corpus").value,
+        max_results: Number($("bridge-max").value) || 6,
+      });
+      if (res.status !== "ok") {
+        throw new Error(res.reason || ("Bridge status: " + res.status));
+      }
+      $("bridge-stats").innerHTML =
+        statTile("Mode", res.mode, res.status) +
+        statTile("Corpus Size", Number(res.corpus_size || 0).toLocaleString(), "indexed records") +
+        statTile("Exterior Bridges", (res.bridges || []).length, "0 author/cat overlap") +
+        statTile("Query Time", `${res.elapsed_s ?? 0}s`, "live execution");
+
+      const mechs = res.mechanism_terms || [];
+      $("bridge-mech-chips").innerHTML = mechs.length
+        ? mechs.map((m) => `<span class="chip cyan">${esc(m)}</span>`).join("")
+        : `<span class="chip">none</span>`;
+
+      const anchors = res.anchors || [];
+      $("bridge-anchor-count").textContent = `${anchors.length}`;
+      $("bridge-anchors-list").innerHTML = anchors.length
+        ? anchors.map((a) => {
+            const url = safeArxivUrl(a.arxiv_url);
+            return `<div class="item">
+              <div class="item-top">
+                <span class="item-title">${esc(a.title || a.path || a.paper_id)}</span>
+                <span class="chip t1">${esc(a.primary_category || a.silo || "")}</span>
+              </div>
+              <div class="item-meta">${esc(a.first_version_date || "")} ${url ? `| <a class="item-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(a.paper_id)}</a>` : ""}</div>
+            </div>`;
+          }).join("")
+        : `<div class="empty-state">No anchor papers matched this query.</div>`;
+
+      const bridges = res.bridges || [];
+      $("bridge-count").textContent = `${bridges.length}`;
+      $("bridge-list").innerHTML = bridges.length
+        ? bridges.map((b) => {
+            const url = safeArxivUrl(b.arxiv_url);
+            const shared = (b.shared_mechanisms || []).join(", ");
+            return `<div class="item good">
+              <div class="item-top">
+                <span class="item-title">${esc(b.title || b.path || b.paper_id)}</span>
+                <span class="chip ok">score ${Number(b.bridge_score || 0).toFixed(3)}</span>
+              </div>
+              <div class="item-meta">${esc(b.primary_category || b.silo || "")} | sep=${esc(b.silo_separation)} | jaccard=${esc(b.jaccard)}</div>
+              <div class="item-meta">shared: ${esc(shared)} ${url ? `| <a class="item-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">arxiv.org/abs/${esc(b.paper_id)}</a>` : ""}</div>
+            </div>`;
+          }).join("")
+        : `<div class="empty-state">No zero-overlap exterior bridges found for these terms.</div>`;
+
+      const needles = res.missing_needles || [];
+      $("bridge-needles-list").innerHTML = needles.length
+        ? needles.map((n) => `
+          <div class="item">
+            <div class="item-top">
+              <span class="item-title">${esc(n.anchor_category || "")} -&gt; ${esc(n.bridge_category || "")}: ${esc(n.bridge_title || n.bridge || "")}</span>
+              <span class="chip t0">lift ${Number(n.lift_score || 0).toFixed(3)}</span>
+            </div>
+            <div class="item-meta">Shared catalysts: ${esc((n.shared_mechanisms || []).join(", "))} | author_overlap=${esc(n.author_overlap ?? 0)}</div>
+          </div>`).join("")
+        : `<div class="empty-state">No missing exterior needle syntheses generated.</div>`;
+
+      $("bridge-results").style.display = "block";
+    } catch (err) {
+      setError("bridge-error", err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Search 3.26M Papers Live";
+    }
+  });
+
+  // ---- TAB 5: 6-AXIS BENCHMARK ----
+  $("btn-run-bench").addEventListener("click", async () => {
+    setError("bench-error", "");
+    const btn = $("btn-run-bench");
+    btn.disabled = true;
+    btn.textContent = "Running 6 Axes...";
+    try {
+      const res = await api("/api/bench", { quick: $("bench-quick").checked });
+      const ce = res.crypto_envelope || {};
+      $("bench-stats").innerHTML =
+        statTile("Scoreboard", res.scoreboard || "0/6", "axes won live") +
+        statTile("PinDrop Mean", Number(res.pindrop_mean_score || 0).toFixed(4), "across 6 axes") +
+        statTile("Baseline Mean", Number(res.baseline_mean_score || 0).toFixed(4), "TF-IDF / Window / Raw") +
+        statTile("Elapsed / Receipt", `${Math.round(res.elapsed_ms || 0)} ms`, `Merkle ${(ce.merkle_root || "").slice(0, 10)}...`);
+
+      const axes = res.axes || [];
+      $("bench-axes-grid").innerHTML = axes.map((ax) => {
+        const pdPct = Math.max(0, Math.min(100, Math.round((ax.pindrop_score || 0) * 100)));
+        const blPct = Math.max(0, Math.min(100, Math.round((ax.baseline_score || 0) * 100)));
+        return `<div class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Axis ${esc(ax.axis)}: ${esc(ax.title)}</h3>
+              <p class="card-desc">${esc(ax.elapsed_ms)} ms</p>
+            </div>
+            <span class="chip ${ax.won ? "ok" : "bad"}">${ax.won ? "WIN" : "MISS"}</span>
+          </div>
+          <div class="bar-row">
+            <div class="bar-head"><span class="lbl">PinDrop</span><span class="val">${esc(ax.pindrop_metric_label)}</span></div>
+            <div class="bar-track"><div class="bar-fill fill-emerald" style="width:${pdPct}%"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-head"><span class="lbl">Baseline</span><span class="val">${esc(ax.baseline_metric_label)}</span></div>
+            <div class="bar-track"><div class="bar-fill fill-rose" style="width:${blPct}%"></div></div>
+          </div>
+        </div>`;
+      }).join("");
+
+      $("bench-results").style.display = "block";
+    } catch (err) {
+      setError("bench-error", err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Run Live 6-Axis Benchmark";
+    }
+  });
+
+  init();
+})();
+</script>
+</body>
+</html>
