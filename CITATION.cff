@@ -4,6 +4,14 @@ title: "PinDrop: Cryptographic LLM Context Capsules & Pre-Trust Repository Firew
 type: software
 version: "1.0.0"
 date-released: "2026-12-22"
+doi: "10.5281/zenodo.25546565"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25546564"
+    description: "Concept DOI (all versions)"
+  - type: doi
+    value: "10.5281/zenodo.25546565"
+    description: "Version 1.0.0 archive"
 license: MIT
 repository-code: "https://github.com/Dicoangelo/pindrop"
 url: "https://github.com/Dicoangelo/pindrop"
