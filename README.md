@@ -1,5 +1,8 @@
 # PinDrop
 
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25546565-a855f7?style=for-the-badge&logo=zenodo&logoColor=white&labelColor=0d1117)](https://doi.org/10.5281/zenodo.25546565)
+[![License: MIT](https://img.shields.io/badge/License-MIT-00d9ff?style=for-the-badge&labelColor=0d1117)](LICENSE)
+
 PinDrop keeps critical invariants, needles, and policy constraints intact when long contexts get compacted, flooded with near-duplicate decoys, poisoned with hidden Unicode instructions, or pulled across conflicting files.
 
 Every state snapshot seals into a compact `< 8 KB` JSON capsule signed with pure-stdlib RFC 8032 Ed25519 and committed with an RFC 6962 SHA-256 Merkle root.
